@@ -3,7 +3,7 @@ package ru.vova.client;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-
+import net.minecraft.client.input.MouseButtonEvent;
 public final class VovaClickScreen extends Screen {
     private static final int PURPLE = 0xFFB56CFF;
     private static final int PANEL = 0xF0181422;
@@ -90,34 +90,54 @@ public final class VovaClickScreen extends Screen {
         g.drawString(font, text, cx - font.width(text) / 2, y, color, false);
     }
 
-    @Override public boolean mouseClicked(double mx, double my, int button) {
-        if (button != 0) return super.mouseClicked(mx, my, button);
-        for (int i = 0; i < 3; i++) {
-            int x = left + 16 + i * 132;
-            if (inside(mx, my, x, top + 42, x + 124, top + 66)) { tab = i; return true; }
+    @Override
+public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+    double mx = click.x();
+    double my = click.y();
+    int button = click.button();
+
+    if (button != 0) return super.mouseClicked(click, doubled);
+
+    for (int i = 0; i < 3; i++) {
+        int x = left + 16 + i * 132;
+        if (inside(mx, my, x, top + 42, x + 124, top + 66)) {
+            tab = i;
+            return true;
         }
-        if (tab == 0 && clickToggle(mx, my, 5)) return true;
-        if (tab == 1 && clickToggle(mx, my, 4)) return true;
-        if (tab == 2) {
-            int setting = (int)((my - (top + 116)) / 28);
-            if (mx >= left + 17 && mx <= left + 413 && setting >= 0 && setting <= 4) {
-                switch (setting) {
-                    case 0 -> VovaFeatures.testRange = clamp(VovaFeatures.testRange + (mx < left + 215 ? -0.5 : 0.5), 1.0, 6.0);
-                    case 1 -> VovaFeatures.testCps = (int)clamp(VovaFeatures.testCps + (mx < left + 215 ? -1 : 1), 1, 20);
-                    case 2 -> VovaFeatures.targetMode = (VovaFeatures.targetMode + 1) % 3;
-                    case 3 -> VovaFeatures.targetPriority = (VovaFeatures.targetPriority + 1) % 2;
-                    case 4 -> VovaFeatures.serverProfile = (VovaFeatures.serverProfile + 1) % 3;
+    }
+
+    if (tab == 0 && clickToggle(mx, my, 5)) return true;
+    if (tab == 1 && clickToggle(mx, my, 4)) return true;
+
+    if (tab == 2) {
+        int setting = (int)((my - (top + 116)) / 28);
+
+        if (mx >= left + 17 && mx <= left + 413 && setting >= 0 && setting <= 4) {
+            switch (setting) {
+                case 0 -> VovaFeatures.testRange = clamp(VovaFeatures.testRange + (mx < left + 215 ? -0.5 : 0.5), 1.0, 6.0);
+                case 1 -> VovaFeatures.testCps = (int)clamp(VovaFeatures.testCps + (mx < left + 215 ? -1 : 1), 1, 20);
+                case 2 -> VovaFeatures.targetMode = (VovaFeatures.targetMode + 1) % 3;
+                case 3 -> VovaFeatures.targetPriority = (VovaFeatures.targetPriority + 1) % 2;
+                case 4 -> VovaFeatures.serverProfile = (VovaFeatures.serverProfile + 1) % 3;
+            }
+            return true;
+        }
+
+        for (int i = 0; i < 4; i++) {
+            if (rowHit(mx, my, 5 + i)) {
+                switch (i) {
+                    case 0 -> VovaFeatures.players = !VovaFeatures.players;
+                    case 1 -> VovaFeatures.mobs = !VovaFeatures.mobs;
+                    case 2 -> VovaFeatures.teamCheck = !VovaFeatures.teamCheck;
+                    case 3 -> VovaFeatures.debug = !VovaFeatures.debug;
                 }
                 return true;
             }
-            for (int i = 0; i < 4; i++) if (rowHit(mx, my, 5 + i)) {
-                switch (i) { case 0 -> VovaFeatures.players = !VovaFeatures.players; case 1 -> VovaFeatures.mobs = !VovaFeatures.mobs; case 2 -> VovaFeatures.teamCheck = !VovaFeatures.teamCheck; case 3 -> VovaFeatures.debug = !VovaFeatures.debug; }
-                return true;
-            }
         }
-        return super.mouseClicked(mx, my, button);
     }
 
+    return super.mouseClicked(click, doubled);
+}
     private boolean clickToggle(double mx, double my, int count) {
         for (int i = 0; i < count; i++) if (rowHit(mx, my, i)) {
             if (tab == 0) switch (i) { case 0 -> VovaFeatures.showFps = !VovaFeatures.showFps; case 1 -> VovaFeatures.showVitals = !VovaFeatures.showVitals; case 2 -> VovaFeatures.showCoordinates = !VovaFeatures.showCoordinates; case 3 -> VovaFeatures.showKeystrokes = !VovaFeatures.showKeystrokes; case 4 -> VovaFeatures.showArmor = !VovaFeatures.showArmor; }
